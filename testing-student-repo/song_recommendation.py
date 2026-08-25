@@ -79,21 +79,20 @@ def filter_tempo(tempo, genre_and_energy):
     temp_genre_energy = []
     if tempo == 1:
         for dict in genre_and_energy:
-            if float(dict["tempo"]) <= 80:
+            if float(dict["tempo"]) > 120:
                 temp_genre_energy.append(dict)
     elif tempo == 2:
         for dict in genre_and_energy:
-            if float(dict["tempo"]) <= 120:
+            if float(dict["tempo"]) <= 120 and float(dict["tempo"]) > 80:
                 temp_genre_energy.append(dict)
     elif tempo == 3:
         for dict in genre_and_energy:
-            if float(dict["tempo"]) > 120:
-                temp_genre_energy.append(dict)
-    return  temp_genre_energy
+        if float(dict["tempo"]) <= 80:
+            temp_genre_energy.append(dict)
 
 
 def recommend_song_popular_or_no(popularity, tempo_genre_energy):
-    if popularity == 'Y':
+    if popularity == 'T':
         popularity_sorted = sorted(tempo_genre_energy, key = lambda x: x["track_popularity"])
         return popularity_sorted
     else:
@@ -104,7 +103,7 @@ def recommend_song_popular_or_no(popularity, tempo_genre_energy):
 
 
 def main():
-    dataset = '/Users/gahyunbaik/Desktop/cs111/free_coding/spotify_songs copy.csv'
+    dataset = 'spotify_songs copy.csv'
     dataset_list = read_file(dataset)
     dict_data = make_dictionary(dataset_list)
     #print(dict_data)
