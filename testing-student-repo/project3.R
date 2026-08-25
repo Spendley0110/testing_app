@@ -140,13 +140,12 @@ table1(~salary| Type, data = all_players)
 #so that I can get the 95% confidence intervals for both "Awards" and "No Awards" players.
 all_players$Type <- relevel(as.factor(all_players$Type), ref = "No Awards")
 out <- aov(salary ~ Type, data = all_players)
-confint(out)
+summary(out)
 
 
 all_players$Type <- relevel(as.factor(all_players$Type), ref = "Awards")
 out <- aov(salary ~ Type, data = all_players)
-confint(out)
-
+summary(out)
 #Show summary
 summary(out)
 ##Interpretation
