@@ -1,5 +1,5 @@
 lab: lab03
-mode: review
+mode: modify
 
 student_expected_action:
   - respond_to_ai_comment
