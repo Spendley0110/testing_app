@@ -27,8 +27,8 @@ PlayerswithAwards<- PlayerswithAwards|>
   select(playerID, nameFirst, nameLast,awardID, yearID)
 
 
-#I found that some rows are entirely same, so I used unique to have only keep one from them.
-PlayerswithAwards <- unique(PlayerswithAwards)
+#I found that some rows are entirely same, so I used distinct to keep only one from them.
+PlayerswithAwards <- distinct(PlayerswithAwards)
 
 
 ###Combining the salary data with PlayerswithAwards and organizing the data
@@ -45,7 +45,7 @@ Salaries|>
 #I filtered the PlayerwithAwards to only include data which has yearID between 1985 to 2016
 #And then combined it with the salary data.
 PlayerswithAwards<- PlayerswithAwards|>
-  filter(yearID %in% 1985:2016)|>
+  filter(yearID >= min(Salaries$yearID) & yearID <= max(Salaries$yearID))|>
   left_join(Salaries, by = c('playerID','yearID'))
 
 
@@ -84,6 +84,7 @@ PlayerswithoutAwards
 
 
 #To make sure that this works, I double checked it using sample slicing.
+set.seed(42)
 sample_awards <- PlayerswithAwards |> slice_sample(n = 20)
 sample_noawards <- PlayerswithoutAwards |> slice_sample(n = 20)
 AllPlayers_sample <- AllPlayers |> slice_sample(n = 50)
@@ -91,19 +92,13 @@ AllPlayers_sample <- AllPlayers |> slice_sample(n = 50)
 
 ###Making the Plot
 #mutate column called type that differentiates to Awards and No Awards.
-PlayerswithAwards<- PlayerswithAwards|>
-  mutate(Type = "Awards")
-PlayerswithAwards
-
-PlayerswithoutAwards<- PlayerswithoutAwards|>
-  mutate(awards = "None")|>
-  mutate(Type = "No Awards")
-PlayerswithoutAwards
-
-
 #I combined PlayerswithAwards and PlayerswithoutAwards using bind_rows
-all_players<- bind_rows(PlayerswithAwards, PlayerswithoutAwards)|>
+all_players<- bind_rows(
+  PlayerswithAwards |> mutate(Type = "Awards"),
+  PlayerswithoutAwards |> mutate(Type = "No Awards")
+)|>
   mutate(Type = factor(Type, levels = c("Awards", "No Awards")))
+all_players
 all_players
 
 #I plotted the graph using all_players using boxplot

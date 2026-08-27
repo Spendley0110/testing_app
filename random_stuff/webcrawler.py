@@ -5,12 +5,11 @@ from urllib.parse import urljoin, urlparse
 from RequestGuard import RequestGuard
 def validate_commands(argument):
     if len(argument):
-        if ((argument[0] == "-c") & (len(argument) == 4)):
+        if ((argument[0] == "-c") and (len(argument) == 4)):
             return True
-        elif ((argument[0] == "-p") & (len(argument) == 4)):
+        elif ((argument[0] == "-p") and (len(argument) == 4)):
             return True
-        elif ((argument[0] == "-i") & (len(argument) >= 4)):
-            return True
+        elif ((argument[0] == "-i") and (len(argument) >= 4)):
         else:
             return False
     return False
@@ -24,7 +23,9 @@ def count_page_links(request_guard, link, dictionary):
     soup = BeautifulSoup(html_content, 'html.parser')
     href_contents = soup.find_all('a')
     for hyperlink in href_contents:
-        found_link = (urljoin(f"{parsed.scheme}://{parsed.netloc}{parsed.path}", hyperlink.attrs['href']).split('#')[0])
+        href = hyperlink.attrs.get('href', '')
+        if not href: continue
+        found_link = (urljoin(f"{parsed.scheme}://{parsed.netloc}{parsed.path}", href).split('#')[0])
         if found_link in list(dictionary.keys()):
             dictionary[found_link] += 1
         else:
@@ -59,27 +60,30 @@ def plot_data(argument):
     colors = ['b', 'g', 'r', 'k']
     plt.clf()
     robot = RequestGuard(argument[1])
-    response = (robot.make_get_request(argument[1])).text
+    resp_obj = robot.make_get_request(argument[1])
+    if resp_obj is None: return
+    response = resp_obj.text
     soup = BeautifulSoup(response, 'html.parser')
     tables = soup.find_all('table')
     table = soup.find('table')
     for object in tables:
-        if object.attrs['id'] == "CS111-Project4b":
+        if object.attrs.get('id', '') == "CS111-Project4b":
             table = object
     rows = table.find_all('tr')
     row_example = rows[0].find_all('td')
-    full_data = {}
+    full_data = []
+    for row in rows:
+        temp_lst = []
+        for cell in row.find_all('td'):
+            temp_lst.append(cell.text)
+        full_data.append(temp_lst)
+    
     for i in range(len(row_example) - 1):
-        full_data = []
         x = []
         y = []
-        for row in rows:
-            temp_lst = []
-            for cell in row.find_all('td'):
-                temp_lst.append(cell.text)
-            full_data.append(temp_lst)
-            row_x = float(row.find_all('td')[0].text)
-            row_y = float(row.find_all('td')[i + 1].text)
+        for idx, row in enumerate(rows):
+            row_x = float(full_data[idx][0])
+            row_y = float(full_data[idx][i + 1])
             x.append(row_x)
             y.append(row_y)
         plt.plot(x, y, colors[i])
@@ -98,17 +102,16 @@ def plot_data(argument):
     plt.savefig(argument[2])
     plt.clf()
     
-given_argument = sys.argv[1:len(sys.argv)]
-if validate_commands(given_argument):
-    if((given_argument[0] == "-c")):
-        count_links(given_argument)
-    elif((given_argument[0] == "-p")):
-        plot_data(given_argument)
-    elif((given_argument[0] == "-i")):
-        pass
+if __name__ == "__main__":
+    given_argument = sys.argv[1:]
+    if validate_commands(given_argument):
+        if((given_argument[0] == "-c")):
+            count_links(given_argument)
+        elif((given_argument[0] == "-p")):
+            plot_data(given_argument)
+        elif((given_argument[0] == "-i")):
+            pass
+        else:
+            print("invalid arguments")
     else:
         print("invalid arguments")
-else:
-    print("invalid arguments")
-if __name__ == "__main__":
-    pass

@@ -1,7 +1,7 @@
 #Bringing the API data to Rscript
 ######
 #install rfema package
-install.packages("rfema", repos = "https://ropensci.r-universe.dev")
+# install.packages("rfema", repos = "https://ropensci.r-universe.dev") # Run manually if needed
 
 #use library to pull the packages.
 library(dplyr)
@@ -9,9 +9,8 @@ library(tidyverse)
 library(lubridate)
 library(rfema)
 
-fema_df <- open_fema(data_set = "DisasterDeclarationsSummaries")
-#enter 1 to get the data.
-
+fema_df <- tryCatch(open_fema(data_set = "DisasterDeclarationsSummaries"), error = function(e) NULL)
+if (is.null(fema_df) || nrow(fema_df) == 0) stop("Failed to load FEMA data.")
 ######
 
 
@@ -27,7 +26,7 @@ fema_df<- fema_df|>
 
 #I made a new column that has only the month. 
 fema_df <- fema_df |> 
-  mutate(month = month(declarationDate, label = TRUE, abbr = TRUE))
+  mutate(declarationDate = ymd(declarationDate), month = month(declarationDate, label = TRUE, abbr = TRUE))
 
 #Then, I got rid of the original declarationDate.
 fema_df<- fema_df|>
@@ -98,7 +97,7 @@ fema_df <- fema_df |>
     state %in% midwest   ~ "Midwest",
     state %in% south     ~ "South",
     state %in% west      ~ "West",
-    state %in% territories ~ "Territories",
+    state %in% territories ~ "Territories"
   ))
 
 
@@ -128,7 +127,7 @@ fema_count <- fema_df|>
 #It has one panel for each season,
 ggplot(fema_count, aes(x = region, y = disaster_group, fill = count)) + 
   geom_tile(color = "white") + 
-  facet_wrap(~season, scale = "free")+
+  facet_wrap(~season) +
   scale_fill_viridis_c(option = "plasma") + # Color gradient indicates frequency
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
