@@ -7,17 +7,18 @@ print("Path to dataset files:", path)
 #I moved the csv file to the free_coding folder
 
 def read_file(csv):
-    "reads the csv file dataset and splits it into lists by '\n'."
-    with open(csv, "r") as file:
-        csv_file = file.readlines()
-        new_csv = []
-        id_list = []
-        for i in csv_file:
-            new_i = i.split(',')
-            if new_i[0] in id_list:
+    "reads the csv file dataset using csv module for robust parsing."
+    import csv
+    new_csv = []
+    id_list = []
+    with open(csv, "r", encoding="utf-8") as file:
+        reader = csv.reader(file)
+        for i, row in enumerate(reader):
+            if i == 0:  # Skip header
                 continue
-            new_csv.append(new_i)
-            id_list.append(new_i[0])
+            if len(row) >= 23 and row[0] not in id_list:
+                new_csv.append(row)
+                id_list.append(row[0])
     return new_csv
 
 def make_dictionary(csv_file):
@@ -77,34 +78,30 @@ def filter_genre(genre, energy_list):
 
 def filter_tempo(tempo, genre_and_energy):
     temp_genre_energy = []
-    if tempo == 1:
-        for dict in genre_and_energy:
-            if float(dict["tempo"]) <= 80:
-                temp_genre_energy.append(dict)
-    elif tempo == 2:
-        for dict in genre_and_energy:
-            if float(dict["tempo"]) <= 120:
-                temp_genre_energy.append(dict)
-    elif tempo == 3:
+    if tempo == 1:  # Fast tempo
         for dict in genre_and_energy:
             if float(dict["tempo"]) > 120:
                 temp_genre_energy.append(dict)
-    return  temp_genre_energy
+    elif tempo == 2:  # Slow tempo
+        for dict in genre_and_energy:
+            if float(dict["tempo"]) <= 80:
+                temp_genre_energy.append(dict)
+    return temp_genre_energy
 
 
 def recommend_song_popular_or_no(popularity, tempo_genre_energy):
-    if popularity == 'Y':
-        popularity_sorted = sorted(tempo_genre_energy, key = lambda x: x["track_popularity"])
+    if popularity.upper() == 'T':
+        popularity_sorted = sorted(tempo_genre_energy, key = lambda x: float(x["track_popularity"]), reverse=True)
         return popularity_sorted
     else:
-        popularity_sorted = sorted(tempo_genre_energy, key = lambda x: x["track_popularity"], reverse = True)
+        popularity_sorted = sorted(tempo_genre_energy, key = lambda x: float(x["track_popularity"]))
         return popularity_sorted
 
 
 
 
 def main():
-    dataset = '/Users/gahyunbaik/Desktop/cs111/free_coding/spotify_songs copy.csv'
+    dataset = 'spotify_songs.csv'  # Use relative path for portability
     dataset_list = read_file(dataset)
     dict_data = make_dictionary(dataset_list)
     #print(dict_data)
