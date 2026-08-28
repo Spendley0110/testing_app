@@ -1,7 +1,7 @@
 #Bringing the API data to Rscript
 ######
 #install rfema package
-install.packages("rfema", repos = "https://ropensci.r-universe.dev")
+# install.packages("rfema", repos = "https://ropensci.r-universe.dev")
 
 #use library to pull the packages.
 library(dplyr)
@@ -126,9 +126,9 @@ fema_count <- fema_df|>
 #Using this fema_count and ggplot, I plotted a heatmap.
 # Each cell has different colors depening on its frequency
 #It has one panel for each season,
-ggplot(fema_count, aes(x = region, y = disaster_group, fill = count)) + 
-  geom_tile(color = "white") + 
-  facet_wrap(~season, scale = "free")+
+ggplot(fema_count, aes(x = region, y = disaster_group, fill = count)) +
+  geom_tile(color = "white") +
+  facet_wrap(~season, scale = "free", facets = wrap)
   scale_fill_viridis_c(option = "plasma") + # Color gradient indicates frequency
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
